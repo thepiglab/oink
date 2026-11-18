@@ -1,6 +1,6 @@
 # Oink
 
-A small, fast viewer for EEG recordings in EDF, EDF+, BDF and BDF+. Native on macOS and Windows: Rust, with traces drawn on the GPU through wgpu (Metal on macOS, DirectX 12 on Windows).
+A small, fast viewer for EEG recordings in EDF, EDF+, BDF and BDF+. Built in Rust with traces drawn through wgpu on macOS, Windows and Linux (X11).
 
 **[Download for macOS or Windows](../../releases/latest)**, then pick one of the two samples on the start screen to see it with real EEG straight away.
 
@@ -49,9 +49,45 @@ On Windows, run `cargo build --release`; the result is `target\release\oink.exe`
 ./scripts/build-windows.sh
 ```
 
+## View recordings on a remote Linux cluster
+
+Run Oink inside an X11 desktop on the cluster. Oink opens recordings directly from the cluster filesystem and renders them there. The remote desktop sends the rendered display to your computer. The recording files stay on the cluster, and Oink saves its settings and recent paths under your account there. The display can include patient and recording details, so use the remote access method approved for your dataset.
+
+1. Put this Oink source checkout on the cluster and load a current stable Rust toolchain. The build needs a C toolchain, `pkg-config`, and GTK 3.24 development libraries. At runtime the desktop node needs the GTK and X11 libraries, including `libxkbcommon-x11`, and either a compatible graphics driver or Mesa software Vulkan (Lavapipe). The following command installs these dependencies on Debian or Ubuntu if you have admin access.
+
+   ```bash
+   sudo apt-get install build-essential pkg-config libgtk-3-dev libxkbcommon-x11-0 libvulkan1 mesa-vulkan-drivers
+   ```
+
+   On a managed cluster, use the site’s packages or modules for these dependencies. Build on a cluster system compatible with the node that will run the desktop.
+
+   ```bash
+   cd ~/oink
+   cargo build --release --locked
+   ```
+
+2. Start an interactive desktop on a node with access to the recordings. In Open OnDemand, open **Interactive Apps**, launch your site’s desktop app, and connect when the session is ready. You can also use a site-provided VNC desktop. [Open OnDemand interactive desktop documentation](https://osc.github.io/ood-documentation/latest/enable-desktops.html)
+
+3. Open a terminal **inside the remote desktop**. Try the bundled sample first, then pass a path on the cluster or use **Open** in the viewer to browse the cluster filesystem.
+
+   ```bash
+   cd ~/oink
+   ./target/release/oink --sample motor
+   ./target/release/oink '/path/on/cluster/recording.edf'
+   ```
+
+   If the remote desktop has trouble selecting a graphics driver, try forcing Mesa’s CPU renderer. Find the `lvp_icd*.json` manifest in `/usr/share/vulkan/icd.d/` or in the directory provided by your site’s Mesa module, and substitute the actual path below. [Mesa Vulkan driver documentation](https://docs.mesa3d.org/install.html#vulkan)
+
+   ```bash
+   WGPU_BACKEND=vulkan VK_DRIVER_FILES=/path/to/lvp_icd.json \
+     ./target/release/oink '/path/on/cluster/recording.edf'
+   ```
+
+Close Oink and end the interactive desktop session when you finish.
+
 ## Releases
 
-`.github/workflows/build.yml` builds and tests on macOS and Windows for every push and pull request. Each run's page offers its builds for download.
+`.github/workflows/build.yml` builds and tests on macOS, Windows and Linux for pushes and pull requests that change code. Each run's page offers the macOS and Windows builds for download.
 
 A push to `main` whose `Cargo.toml` version has not been released yet also publishes a GitHub Release. The workflow tags the commit `v<version>` and attaches the macOS `.dmg` and the Windows `.zip`. So to release:
 

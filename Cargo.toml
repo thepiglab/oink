@@ -12,21 +12,26 @@ path = "src/main.rs"
 
 [dependencies]
 eframe = { version = "0.33", default-features = false, features = ["wgpu", "persistence", "accesskit", "default_fonts"] }
-rfd = "0.15"
+rfd = { version = "0.15", default-features = false }
 rayon = "1.10"
 realfft = "3.4"
 serde = { version = "1", features = ["derive"] }
 bytemuck = { version = "1", features = ["derive"] }
 png = "0.18"
-winit = { version = "0.30", default-features = false }
-# Native backends only: Metal on macOS; DX12, with Vulkan and OpenGL fallbacks, on Windows.
+# Native backends: Metal on macOS, DX12 on Windows, Vulkan and OpenGL on Linux and Windows.
 wgpu = { version = "27", default-features = false, features = ["std", "parking_lot", "wgsl", "metal", "dx12", "vulkan", "gles"] }
 egui-wgpu = { version = "0.33", default-features = false, features = ["macos-window-resize-jitter-fix"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
+[target.'cfg(target_os = "linux")'.dependencies]
+eframe = { version = "0.33", default-features = false, features = ["x11"] }
+# Remote X11 desktops may lack an XDG Desktop Portal session.
+rfd = { version = "0.15", default-features = false, features = ["gtk3"] }
+
 [target.'cfg(target_os = "macos")'.dependencies]
+winit = { version = "0.30", default-features = false }
 objc2 = "0.6"
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSString", "NSURL"] }
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSResponder"] }

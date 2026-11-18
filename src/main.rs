@@ -147,6 +147,11 @@ fn main() {
 }
 
 fn run(launch: Launch, size: Option<[f32; 2]>) -> Result<(), Box<dyn std::error::Error>> {
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("DISPLAY").is_none_or(|display| display.is_empty()) {
+        return Err("Oink needs an X11 display on Linux. Open a terminal inside your remote desktop session and run it there.".into());
+    }
+
     let screenshot = launch.screenshot.is_some();
     let viewport = egui::ViewportBuilder::default()
         .with_title("Oink")
@@ -168,16 +173,16 @@ fn run(launch: Launch, size: Option<[f32; 2]>) -> Result<(), Box<dyn std::error:
         },
         ..Default::default()
     };
-    // Our own event loop, so the macOS "open file" delegate is in place before launch.
-    let event_loop = winit::event_loop::EventLoop::<eframe::UserEvent>::with_user_event().build()?;
+    let create_app: eframe::AppCreator<'_> = Box::new(move |cc| Ok(Box::new(app::App::new(cc, launch))));
     #[cfg(target_os = "macos")]
-    platform::install_open_handler();
-    let mut app = eframe::create_native(
-        "oink",
-        options,
-        Box::new(move |cc| Ok(Box::new(app::App::new(cc, launch)))),
-        &event_loop,
-    );
-    event_loop.run_app(&mut app)?;
+    {
+        // Install the Finder open-file delegate before starting the event loop.
+        let event_loop = winit::event_loop::EventLoop::<eframe::UserEvent>::with_user_event().build()?;
+        platform::install_open_handler();
+        let mut app = eframe::create_native("oink", options, create_app, &event_loop);
+        event_loop.run_app(&mut app)?;
+    }
+    #[cfg(not(target_os = "macos"))]
+    eframe::run_native("oink", options, create_app)?;
     Ok(())
 }

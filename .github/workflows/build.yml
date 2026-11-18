@@ -1,4 +1,4 @@
-# Every push and pull request: build and test on macOS and Windows.
+# Every push and pull request: build and test on macOS, Windows and Linux.
 # A push to main whose Cargo.toml version has no release yet also publishes one: it tags
 # v<version> and attaches the macOS .dmg and the Windows .zip. To release, bump the version in
 # Cargo.toml and push.
@@ -27,6 +27,26 @@ env:
   CARGO_PROFILE_DEV_DEBUG: 0
 
 jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install X11 and software Vulkan dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libgtk-3-dev libxkbcommon-x11-0 libvulkan1 mesa-vulkan-drivers xauth xvfb
+      - run: cargo test --locked
+      - name: Render a recording on a virtual X11 display
+        env:
+          WGPU_BACKEND: vulkan
+        run: |
+          export XDG_RUNTIME_DIR="$(mktemp -d "$RUNNER_TEMP/oink-runtime.XXXXXX")"
+          xvfb-run -a -s '-screen 0 1440x1000x24' timeout 90s \
+            target/debug/oink samples/S001R04.edf --screenshot "$RUNNER_TEMP/oink.png"
+          test -s "$RUNNER_TEMP/oink.png"
+
   windows:
     runs-on: windows-latest
     steps:
