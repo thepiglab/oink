@@ -11,6 +11,7 @@ A small, fast viewer for EEG recordings in EDF, EDF+, BDF and BDF+. Built in Rus
 - **Montages are built for you.** Pick double banana (ACNS LB-18.1), transverse (TB-18.1), average reference, TUH's TCP, or "as recorded". Montages work even from bipolar recordings, and EDFbrowser `.mtg` files load too.
 - **Shows montages on the head.** The sidebar draws the active montage's derivations on a head diagram. Hover a trace to see its electrodes, or hover an electrode to see its traces. The montage picker previews each montage the same way.
 - **Maps band power on the head.** The same head can show a scalp map of delta, theta, alpha, beta or gamma power, or of the alpha/delta, theta/beta or slow/fast ratio, for the page on screen or a measured selection.
+- **Colours show the side of the head.** Traces from the left side are blue, from the right side red, and from the midline the text colour; other signals, such as the heart, are grey. Electrode names follow the same rule: odd numbers are on the left, even numbers on the right, and z is the midline (F3, F4, Fz). The key is under the head diagram, and "Colour by hemisphere" in the ⋯ menu turns it off.
 - **Clinical conventions, done properly.**
   - Sensitivity is in real µV per millimetre of your screen.
   - Negative is up (the EDF+ convention); this is a setting.
@@ -182,7 +183,7 @@ It also refuses what cannot be derived. In CHB-MIT, the Fz–Cz–Pz chain is no
   - Each page is filtered with extra data on both sides, so there are no transients at its edges.
   - Zero-phase filtering spreads a very large step (such as the end of an amplifier calibration) a little backwards in time as well as forwards.
 - **DC offset** is removed per page for EEG-like signals when no high-pass is active. Slow signals such as SpO₂ or temperature keep their level and are fitted to their lane from robust statistics. Unused inputs show as flat lines rather than amplified noise.
-- **Colours:** left hemisphere is blue, right is red, and midline uses the text colour. Non-EEG channels are grey. This can be turned off.
+- **Colours:** left hemisphere is blue, right is red, and midline uses the text colour. Non-EEG channels are grey. A key under the head diagram says so (hover it for the electrode naming rule). This can be turned off.
 
 ## Performance and memory
 

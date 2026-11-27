@@ -106,6 +106,24 @@ fn montage_tab(ui: &mut egui::Ui, doc: &mut Doc, s: &mut Settings, pal: &Palette
     }
     doc.hover_electrode = hovered;
 
+    // What the trace colours mean, for readers who do not know the electrode naming scheme.
+    if s.hemisphere_colors {
+        let key = ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 3.0;
+            for (color, name) in [(pal.left, "Left"), (pal.right, "Right"), (pal.trace, "Midline"), (pal.trace_other, "Other")] {
+                widgets::dot(ui, color);
+                ui.label(RichText::new(name).color(pal.muted).small());
+                ui.add_space(7.0);
+            }
+        });
+        key.response.on_hover_text(
+            "Traces are coloured by the side of the head they come from: blue for the left, red for the right, \
+             and the text colour for the midline. Electrode names follow the same rule: odd numbers are on the \
+             left, even numbers on the right, and z is the midline (F3, F4, Fz). Grey traces are other signals, \
+             such as the heart. Turn this off with \"Colour by hemisphere\" in the \u{22ef} menu.",
+        );
+    }
+
     // What was identified.
     let sum = &doc.leads.summary;
     ui.add_space(6.0);
